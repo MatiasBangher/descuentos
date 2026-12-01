@@ -58,6 +58,11 @@ class Promo:
     image: str | None = None
     first_seen: str = field(default_factory=utc_now_iso)
     is_new: bool = False
+    zone: str | None = None
+    store: str | None = None
+    location_inferred: bool = False
+    is_online: bool = False
+    cards: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize this promo to a JSON-compatible dictionary."""
@@ -66,6 +71,8 @@ class Promo:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Promo:
         """Deserialize a promo from a dictionary."""
+        raw_cards = data.get("cards")
+        cards = dict(raw_cards) if isinstance(raw_cards, dict) else None
         return cls(
             id=str(data["id"]),
             source=str(data["source"]),
@@ -82,4 +89,9 @@ class Promo:
             image=data.get("image"),
             first_seen=str(data.get("first_seen") or utc_now_iso()),
             is_new=bool(data.get("is_new", False)),
+            zone=data.get("zone"),
+            store=data.get("store"),
+            location_inferred=bool(data.get("location_inferred", False)),
+            is_online=bool(data.get("is_online", False)),
+            cards=cards,
         )

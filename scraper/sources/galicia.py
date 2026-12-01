@@ -1,10 +1,14 @@
-"""Banco Galicia promotions scraper."""
+"""Banco Galicia promotions scraper and per-promo card detail enricher."""
 
 from __future__ import annotations
 
+import json
+import logging
 import re
 import time
-from typing import Any
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Iterable
 
 import requests
 
@@ -20,9 +24,15 @@ from scraper.sources import (
     build_session,
 )
 
+logger = logging.getLogger(__name__)
+
 CATALOG_URL = (
     "https://loyalty.bff.bancogalicia.com.ar"
     "/api/portal/personalizacion/v1/promociones/catalogo"
+)
+PROMO_DETAIL_URL = (
+    "https://loyalty.bff.bancogalicia.com.ar"
+    "/api/portal/personalizacion/v1/promociones/idPromocion/{promo_id}"
 )
 PUBLIC_PROMOS_URL = "https://www.galicia.ar/personas/buscador-de-promociones"
 GALICIA_HEADERS = {
@@ -33,7 +43,362 @@ GALICIA_HEADERS = {
 PAGE_SIZE = 500
 MAX_PAGES = 20
 
+DEFAULT_CARDS_TTL_DAYS = 7
+DEFAULT_CARDS_MAX_PER_RUN = 300
+DEFAULT_CARDS_DELAY_SECONDS = 0.3
+
 _ISO_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
+_PREMIUM_IMAGE_TOKENS = (
+    "black",
+    "elite",
+    "signature",
+    "platinum",
+    "eminent",
+    "infinite",
+    "world",
+)
+_PREMIUM_TIER_TOKENS = (
+    "eminent",
+    "black",
+    "prefer",
+    "private",
+    "select",
+    "vip",
+)
+_DEBIT_ORDER = ("debit_visa", "debit_mastercard")
+_CREDIT_ORDER = ("credit_visa", "credit_mastercard", "credit_amex")
+
+_LOGGED_UNKNOWN_CARD_IMAGES: set[str] = set()
+
+
+def _log_unknown_card_image(bucket: str, image_name: str) -> None:
+    """Log each unrecognized Galicia card image filename once per process."""
+    key = f"{bucket}:{image_name}"
+    if key not in _LOGGED_UNKNOWN_CARD_IMAGES:
+        _LOGGED_UNKNOWN_CARD_IMAGES.add(key)
+        logger.warning("Unknown Galicia %s card image: %s", bucket, image_name)
+
+
+def _classify_debit_image(image_name: str) -> str | None:
+    """Map a Galicia debit card image filename to a normalized debit card key."""
+    lower = image_name.strip().lower()
+    if not lower:
+        return None
+    if "vdebito" in lower or ("visa" in lower and "debito" in lower):
+        return "debit_visa"
+    if (
+        "mdebito" in lower
+        or "masterdebito" in lower
+        or ("master" in lower and "debito" in lower)
+    ):
+        return "debit_mastercard"
+    _log_unknown_card_image("debito", image_name)
+    return None
+
+
+def _classify_credit_image(image_name: str) -> tuple[str | None, bool]:
+    """Map a Galicia credit card image filename to ``(card_key, is_premium_image)``."""
+    lower = image_name.strip().lower()
+    if not lower:
+        return None, False
+    is_premium_img = any(tok in lower for tok in _PREMIUM_IMAGE_TOKENS)
+    if "visa" in lower:
+        return "credit_visa", is_premium_img
+    if "master" in lower:
+        return "credit_mastercard", is_premium_img
+    if "amex" in lower or "americanexpress" in lower or "american_express" in lower:
+        return "credit_amex", is_premium_img
+    _log_unknown_card_image("credito", image_name)
+    return None, is_premium_img
+
+
+def normalize_galicia_cards(
+    tarjetas: dict[str, Any] | None,
+    *,
+    modelo_atencion: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    """Normalize Galicia ``tarjetas`` and ``modeloAtencion`` into card metadata.
+
+    Returns ``{"debit": [...], "credit": [...], "premium": bool}`` or ``None``
+    when ``tarjetas`` is missing/invalid.
+    """
+    if not isinstance(tarjetas, dict):
+        return None
+
+    debit_found: set[str] = set()
+    credit_found: set[str] = set()
+    credit_premium_imgs = 0
+    credit_standard_imgs = 0
+
+    for raw_img in tarjetas.get("debito") or []:
+        if not isinstance(raw_img, str):
+            continue
+        card_key = _classify_debit_image(raw_img)
+        if card_key:
+            debit_found.add(card_key)
+
+    for raw_img in tarjetas.get("credito") or []:
+        if not isinstance(raw_img, str):
+            continue
+        card_key, is_prem_img = _classify_credit_image(raw_img)
+        if card_key:
+            credit_found.add(card_key)
+        if is_prem_img:
+            credit_premium_imgs += 1
+        elif card_key:
+            credit_standard_imgs += 1
+
+    tier_exclusive = False
+    if isinstance(modelo_atencion, dict) and modelo_atencion.get("exclusivo"):
+        tier_name = str(modelo_atencion.get("nombre") or "").strip().lower()
+        if any(tok in tier_name for tok in _PREMIUM_TIER_TOKENS) or (
+            tier_name and "masivo" not in tier_name
+        ):
+            tier_exclusive = True
+
+    only_premium_cards = (
+        not debit_found
+        and bool(credit_found)
+        and credit_premium_imgs > 0
+        and credit_standard_imgs == 0
+    )
+
+    return {
+        "debit": [c for c in _DEBIT_ORDER if c in debit_found],
+        "credit": [c for c in _CREDIT_ORDER if c in credit_found],
+        "premium": bool(tier_exclusive or only_premium_cards),
+    }
+
+
+def parse_promo_detail_cards(raw: dict[str, Any]) -> dict[str, Any] | None:
+    """Extract normalized card metadata from ``promociones/idPromocion/{id}`` payload."""
+    data = raw.get("data") if isinstance(raw, dict) else None
+    if not isinstance(data, dict):
+        return None
+    return normalize_galicia_cards(
+        data.get("tarjetas"),
+        modelo_atencion=data.get("modeloAtencion"),
+    )
+
+
+def extract_numeric_promo_id(promo_id: str | int) -> str | None:
+    """Normalize ``'galicia:191348'`` or ``191348`` to ``'191348'``."""
+    text = str(promo_id).strip()
+    if text.startswith("galicia:"):
+        text = text.split(":", 1)[1].strip()
+    return text if text.isdigit() else None
+
+
+def load_cards_cache(cache_path: Path) -> dict[str, dict[str, Any]]:
+    """Load cached Galicia per-promo card metadata from JSON."""
+    if not cache_path.exists():
+        return {}
+    try:
+        raw = json.loads(cache_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return {}
+        return {
+            str(k): v
+            for k, v in raw.items()
+            if isinstance(v, dict)
+            and isinstance(v.get("debit"), list)
+            and isinstance(v.get("credit"), list)
+        }
+    except (OSError, ValueError) as exc:
+        logger.warning("Could not load Galicia cards cache from %s: %s", cache_path, exc)
+        return {}
+
+
+def save_cards_cache(cache_path: Path, cache: dict[str, dict[str, Any]]) -> None:
+    """Atomically write compact Galicia cards cache JSON."""
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    ordered = dict(
+        sorted(
+            cache.items(),
+            key=lambda kv: (0, int(kv[0])) if kv[0].isdigit() else (1, kv[0]),
+        )
+    )
+    tmp_path = cache_path.with_suffix(cache_path.suffix + ".tmp")
+    with tmp_path.open("w", encoding="utf-8") as fh:
+        json.dump(ordered, fh, ensure_ascii=False, separators=(",", ":"))
+        fh.write("\n")
+    tmp_path.replace(cache_path)
+
+
+def _parse_iso_ts(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def is_card_entry_fresh(
+    entry: dict[str, Any] | None,
+    ttl: timedelta,
+    now: datetime,
+) -> bool:
+    """Return True if a cached card entry exists and its ``fetched_at`` is within ``ttl``."""
+    if not isinstance(entry, dict):
+        return False
+    fetched = _parse_iso_ts(entry.get("fetched_at"))
+    if fetched is None:
+        return False
+    now_utc = now.astimezone(timezone.utc) if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    age = now_utc - fetched
+    return timedelta(seconds=-60) <= age < ttl
+
+
+def fetch_promo_cards(
+    promo_id: str | int,
+    *,
+    session: requests.Session,
+    timeout: float = DEFAULT_TIMEOUT_SECONDS,
+) -> dict[str, Any] | None:
+    """Fetch and normalize card acceptance metadata for a single Galicia promo ID."""
+    pid = extract_numeric_promo_id(promo_id)
+    if not pid:
+        return None
+    response = session.get(
+        PROMO_DETAIL_URL.format(promo_id=pid),
+        headers=GALICIA_HEADERS,
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    return parse_promo_detail_cards(response.json())
+
+
+def sync_cards_cache(
+    promo_ids: Iterable[str | int],
+    *,
+    cache_path: Path,
+    priority_ids: Iterable[str | int] = (),
+    config: dict[str, Any] | None = None,
+    session: requests.Session | None = None,
+    now: datetime | None = None,
+    max_per_run: int | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Incrementally enrich and cache per-promo Galicia debit/credit card acceptance.
+
+    - Fetches promo IDs missing from cache and refreshes entries older than TTL (7 days).
+    - Prioritizes ``priority_ids`` (e.g. home-city promos) before nationwide promos.
+    - Respects ``max_per_run`` (default 300; pass ``-1`` for unlimited, ``0`` to skip network).
+    - Enforces >=0.3s delay between requests.
+    """
+    cfg = config or {}
+    gal_cfg = cfg.get("galicia") or {}
+    ttl_days = float(gal_cfg.get("cards_cache_ttl_days", DEFAULT_CARDS_TTL_DAYS))
+    delay = max(
+        0.3,
+        float(gal_cfg.get("cards_request_delay_seconds", DEFAULT_CARDS_DELAY_SECONDS)),
+    )
+    timeout = float(cfg.get("request_timeout_seconds", DEFAULT_TIMEOUT_SECONDS))
+    limit = (
+        max_per_run
+        if max_per_run is not None
+        else int(gal_cfg.get("cards_max_per_run", DEFAULT_CARDS_MAX_PER_RUN))
+    )
+
+    current_time = now or datetime.now(timezone.utc)
+    now_utc = (
+        current_time.astimezone(timezone.utc)
+        if current_time.tzinfo
+        else current_time.replace(tzinfo=timezone.utc)
+    )
+    now_iso = now_utc.replace(microsecond=0).isoformat()
+    ttl = timedelta(days=ttl_days)
+
+    cache = load_cards_cache(cache_path)
+
+    priority_set = {
+        pid for raw in priority_ids if (pid := extract_numeric_promo_id(raw)) is not None
+    }
+    unique_ids: list[str] = []
+    seen: set[str] = set()
+    for raw in list(priority_ids) + list(promo_ids):
+        pid = extract_numeric_promo_id(raw)
+        if pid and pid not in seen:
+            seen.add(pid)
+            unique_ids.append(pid)
+
+    missing_priority: list[str] = []
+    missing_other: list[str] = []
+    stale_priority: list[tuple[datetime, str]] = []
+    stale_other: list[tuple[datetime, str]] = []
+
+    epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    for pid in unique_ids:
+        entry = cache.get(pid)
+        if entry is None:
+            if pid in priority_set:
+                missing_priority.append(pid)
+            else:
+                missing_other.append(pid)
+        elif not is_card_entry_fresh(entry, ttl, now_utc):
+            ts = _parse_iso_ts(entry.get("fetched_at")) or epoch
+            if pid in priority_set:
+                stale_priority.append((ts, pid))
+            else:
+                stale_other.append((ts, pid))
+
+    stale_priority.sort(key=lambda item: item[0])
+    stale_other.sort(key=lambda item: item[0])
+
+    queue = (
+        missing_priority
+        + missing_other
+        + [pid for _, pid in stale_priority]
+        + [pid for _, pid in stale_other]
+    )
+
+    if limit == 0 or not queue:
+        return cache
+
+    to_fetch = queue if limit < 0 else queue[:limit]
+    logger.info(
+        "Galicia cards cache: %d cached, %d pending (%d priority missing); fetching %d this run.",
+        len(cache),
+        len(queue),
+        len(missing_priority),
+        len(to_fetch),
+    )
+
+    own_session = session is None
+    client = session or build_session(cfg.get("user_agent"))
+    updated_count = 0
+    try:
+        for idx, pid in enumerate(to_fetch):
+            if idx > 0:
+                time.sleep(delay)
+            try:
+                cards = fetch_promo_cards(pid, session=client, timeout=timeout)
+                if cards is not None:
+                    cache[pid] = {
+                        "debit": cards["debit"],
+                        "credit": cards["credit"],
+                        "premium": bool(cards.get("premium", False)),
+                        "fetched_at": now_iso,
+                    }
+                    updated_count += 1
+            except Exception as exc:
+                logger.warning("Failed fetching Galicia cards for promo %s: %s", pid, exc)
+    finally:
+        if own_session:
+            client.close()
+        if updated_count > 0:
+            save_cards_cache(cache_path, cache)
+            logger.info(
+                "Updated Galicia cards cache (%d fetched, %d total cached) at %s.",
+                updated_count,
+                len(cache),
+                cache_path,
+            )
+
+    return cache
 
 
 def _normalize_payment_methods(

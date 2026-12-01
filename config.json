@@ -1,9 +1,45 @@
 {
+  "profile": {
+    "galicia_cards": [
+      "debit_visa"
+    ]
+  },
   "payment_methods": [
     "MODO",
     "Galicia",
     "Mercado Pago"
   ],
+  "location": {
+    "default_province": "CORRIENTES",
+    "default_city": "CORRIENTES",
+    "home_cities": [
+      {
+        "province": "CORRIENTES",
+        "city": "CORRIENTES"
+      },
+      {
+        "province": "CHACO",
+        "city": "RESISTENCIA"
+      }
+    ],
+    "details_cache_ttl_hours": 24,
+    "details_request_delay_seconds": 0.5,
+    "province_to_carrefour_zone": {
+      "CORRIENTES": "corrientes",
+      "CHACO": "resistencia",
+      "MISIONES": "posadas",
+      "SANTA FE": "rosario",
+      "CORDOBA": "cordoba",
+      "CAPITAL FEDERAL": "caba",
+      "BUENOS AIRES": "caba"
+    }
+  },
+  "galicia": {
+    "cards_cache_path": "docs/data/galicia_cards.json",
+    "cards_cache_ttl_days": 7,
+    "cards_max_per_run": 300,
+    "cards_request_delay_seconds": 0.3
+  },
   "carrefour_watchlist": [
     "cafe",
     "aceite",
@@ -12,8 +48,44 @@
     "arroz",
     "fideos"
   ],
+  "carrefour": {
+    "default_zone": "corrientes",
+    "zones": [
+      {
+        "id": "corrientes",
+        "label": "Corrientes",
+        "postal_code": "3400"
+      },
+      {
+        "id": "caba",
+        "label": "CABA",
+        "postal_code": "1425"
+      },
+      {
+        "id": "resistencia",
+        "label": "Resistencia",
+        "postal_code": "3500"
+      },
+      {
+        "id": "rosario",
+        "label": "Rosario",
+        "postal_code": "2000"
+      },
+      {
+        "id": "cordoba",
+        "label": "Córdoba",
+        "postal_code": "5000"
+      },
+      {
+        "id": "posadas",
+        "label": "Posadas",
+        "postal_code": "3300"
+      }
+    ]
+  },
   "request_delay_seconds": 1.2,
   "request_timeout_seconds": 20,
   "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-  "output_path": "docs/data/promos.json"
+  "output_path": "docs/data/promos.json",
+  "places_dir": "docs/data/places"
 }
