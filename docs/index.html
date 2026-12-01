@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar de descuentos</title>
+  <meta name="description" content="Promociones y descuentos vigentes de MODO, Banco Galicia y Carrefour Argentina." />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("radar-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Radar de descuentos</h1>
+          <p class="subtitle">Promos vigentes de MODO, Galicia y Carrefour</p>
+        </div>
+      </div>
+
+      <button
+        id="theme-toggle"
+        class="theme-toggle"
+        type="button"
+        aria-label="Cambiar tema claro u oscuro"
+      >
+        <span class="theme-icon" id="theme-icon" aria-hidden="true"></span>
+        <span id="theme-label">Tema</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="status-bar" aria-label="Estado de fuentes">
+      <div class="status-sources" id="source-status-list">
+        <span class="status-pill status-pill--loading">Cargando fuentes…</span>
+      </div>
+      <div class="status-updated" id="last-updated">Última actualización: —</div>
+    </section>
+
+    <section class="controls-panel" aria-label="Filtros y búsqueda">
+      <div class="search-row">
+        <label class="sr-only" for="search-input">Buscar promociones</label>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8" />
+            <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Buscar comercio, producto o rubro (ej. COTO, café, supermercados)…"
+            autocomplete="off"
+          />
+          <button
+            id="search-clear"
+            class="search-clear"
+            type="button"
+            aria-label="Borrar búsqueda"
+            hidden
+          >&times;</button>
+        </div>
+      </div>
+
+      <div class="chip-groups">
+        <div class="chip-group">
+          <span class="chip-group-label">Fuente</span>
+          <div class="chips" id="source-chips" role="group" aria-label="Filtrar por fuente"></div>
+        </div>
+
+        <div class="chip-group">
+          <span class="chip-group-label">Medio de pago</span>
+          <div class="chips" id="payment-chips" role="group" aria-label="Filtrar por medio de pago"></div>
+        </div>
+      </div>
+
+      <div class="control-bar">
+        <div class="slider-control">
+          <label for="min-discount">
+            Descuento mínimo:
+            <strong id="min-discount-value" class="tabular">Todos</strong>
+          </label>
+          <input
+            id="min-discount"
+            type="range"
+            min="0"
+            max="50"
+            step="5"
+            value="0"
+          />
+        </div>
+
+        <label class="toggle-control" for="only-new-toggle">
+          <input id="only-new-toggle" type="checkbox" />
+          <span class="toggle-track" aria-hidden="true">
+            <span class="toggle-thumb"></span>
+          </span>
+          <span>Solo nuevas <small>(24 h)</small></span>
+        </label>
+
+        <div class="sort-control">
+          <label for="sort-select">Ordenar</label>
+          <select id="sort-select">
+            <option value="discount_desc">Mayor descuento</option>
+            <option value="expiring_soon">Vencen pronto</option>
+            <option value="installments_desc">Más cuotas</option>
+            <option value="merchant_asc">Comercio A–Z</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-meta" aria-live="polite">
+      <p id="results-count" class="results-count">Cargando promociones…</p>
+      <button id="reset-filters" class="btn-link" type="button" hidden>
+        Limpiar filtros
+      </button>
+    </section>
+
+    <section id="error-banner" class="state-card state-card--error" hidden>
+      <h2>No pudimos cargar las promociones</h2>
+      <p id="error-message">Revisá que <code>data/promos.json</code> esté disponible.</p>
+    </section>
+
+    <section id="empty-state" class="state-card" hidden>
+      <h2>Sin resultados para estos filtros</h2>
+      <p>Probá bajar el descuento mínimo, limpiar la búsqueda o elegir otra fuente.</p>
+      <button id="empty-reset" class="btn-secondary" type="button">Ver todas las promociones</button>
+    </section>
+
+    <section id="promos-grid" class="promos-grid" aria-label="Listado de promociones"></section>
+
+    <div class="load-more-wrap" id="load-more-wrap" hidden>
+      <button id="load-more-btn" class="btn-secondary" type="button">
+        Cargar más promociones
+      </button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Datos actualizados automáticamente desde fuentes públicas oficiales.</p>
+      <p class="footer-note">Verificá siempre topes y condiciones vigentes en el sitio de cada entidad.</p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
