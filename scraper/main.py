@@ -154,9 +154,24 @@ def write_output(output_path: Path, payload: dict[str, Any]) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = output_path.with_suffix(output_path.suffix + ".tmp")
     with tmp_path.open("w", encoding="utf-8") as fh:
-        json.dump(payload, fh, ensure_ascii=False, indent=2)
+        json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
         fh.write("\n")
     tmp_path.replace(output_path)
+
+
+def _content_unchanged(output_path: Path, payload: dict[str, Any]) -> bool:
+    """True when promos and source statuses match the existing file.
+
+    ``generated_at`` is ignored so scheduled runs without real changes
+    do not produce a new commit.
+    """
+    try:
+        previous = json.loads(output_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return previous.get("promos") == payload["promos"] and previous.get(
+        "sources"
+    ) == payload["sources"]
 
 
 def run(
@@ -223,7 +238,10 @@ def run(
         "promos": [promo.to_dict() for promo in merged],
     }
 
-    write_output(output_path, payload)
+    if _content_unchanged(output_path, payload):
+        logger.info("No promo changes; leaving %s untouched.", output_path)
+    else:
+        write_output(output_path, payload)
     logger.info(
         "Wrote %d total promo(s) (%d newly discovered) to %s",
         len(merged),
