@@ -1,0 +1,114 @@
+[
+  {
+    "productId": "1760638",
+    "productName": "Molinillo De Café Eléctrico Ariete",
+    "categories": [
+      "/Electro y tecnología/Pequeños electrodomésticos/Cafeteras/",
+      "/Electro y tecnología/Pequeños electrodomésticos/",
+      "/Electro y tecnología/"
+    ],
+    "link": "https://www.carrefour.com.ar/molinillo-de-cafe-electrico-ariete-1760638/p",
+    "items": [
+      {
+        "images": [
+          {
+            "imageUrl": "https://carrefourar.vteximg.com.br/arquivos/ids/739654/image-215ffa52e25248ef9619aa3acb2204bb.jpg?v=638960417876200000"
+          }
+        ],
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 149998.79,
+              "ListPrice": 214284.0,
+              "IsAvailable": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "775666",
+    "productName": "Café Instantáneo Nescafé Dolca Mixes Mocha - Doypack 125 grs",
+    "categories": [
+      "/Desayuno y merienda/Café/Café instantáneo/",
+      "/Desayuno y merienda/Café/",
+      "/Desayuno y merienda/"
+    ],
+    "link": "https://www.carrefour.com.ar/cafe-instantaneo-nescafe-dolca-mixes-mocha-doypack-125-grs-775666/p",
+    "items": [
+      {
+        "images": [
+          {
+            "imageUrl": "https://carrefourar.vteximg.com.br/arquivos/ids/878684/8445291749306_01.jpg?v=639149683905000000"
+          }
+        ],
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 3873.35,
+              "ListPrice": 5959.0,
+              "IsAvailable": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "41597",
+    "productName": "Café Torrado molido La Planta de Café Cabrales 250 g.",
+    "categories": [
+      "/Desayuno y merienda/Café/Café molido y en grano/",
+      "/Desayuno y merienda/Café/",
+      "/Desayuno y merienda/"
+    ],
+    "link": "https://www.carrefour.com.ar/cafe-torrado-molido-la-planta-de-cafe-cabrales-250-g/p",
+    "items": [
+      {
+        "images": [
+          {
+            "imageUrl": "https://carrefourar.vteximg.com.br/arquivos/ids/943804/7790550000157_02.jpg?v=639268253974300000"
+          }
+        ],
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 8075.0,
+              "ListPrice": 8075.0,
+              "IsAvailable": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "1760638-unavail",
+    "productName": "Molinillo De Café Eléctrico Ariete",
+    "categories": [
+      "/Electro y tecnología/Pequeños electrodomésticos/Cafeteras/",
+      "/Electro y tecnología/Pequeños electrodomésticos/",
+      "/Electro y tecnología/"
+    ],
+    "link": "https://www.carrefour.com.ar/molinillo-de-cafe-electrico-ariete-1760638/p",
+    "items": [
+      {
+        "images": [
+          {
+            "imageUrl": "https://carrefourar.vteximg.com.br/arquivos/ids/739654/image-215ffa52e25248ef9619aa3acb2204bb.jpg?v=638960417876200000"
+          }
+        ],
+        "sellers": [
+          {
+            "commertialOffer": {
+              "Price": 149998.79,
+              "ListPrice": 214284.0,
+              "IsAvailable": false
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

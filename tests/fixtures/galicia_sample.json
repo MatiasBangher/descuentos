@@ -1,0 +1,146 @@
+{
+  "data": {
+    "list": [
+      {
+        "id": 170215,
+        "promocion": "10% de ahorro y hasta 12 cuotas sin interés",
+        "idMarca": 3475,
+        "imagen": "fiter_180.png",
+        "fondo": null,
+        "titulo": "Fiter",
+        "subtitulo": "Salud y Bienestar",
+        "adicional": null,
+        "callToAction": null,
+        "eminent": false,
+        "pagoQR": true,
+        "contactLess": false,
+        "tipoPromocion": "Marca",
+        "link": null,
+        "pagoNFC": false,
+        "flagNovedad": false,
+        "haberes": false,
+        "autogestivas": false,
+        "onTop": false,
+        "proximamente": false,
+        "leyendaDiasAplicacion": "Todos los días",
+        "mediosDePago": [
+          "TarjetaVisa.png",
+          "TarjetaMasterCard.png",
+          "TarjetaAmericanExpress.png"
+        ],
+        "modeloAtencion": {
+          "nombre": "Masivo",
+          "exclusivo": false
+        },
+        "idExperiencia": null,
+        "esRegresiva": false,
+        "fechaHasta": "2026-12-31T00:00:00"
+      },
+      {
+        "id": 169550,
+        "promocion": "25% de ahorro",
+        "idMarca": 885,
+        "imagen": "tandilgolfclub_180.png",
+        "fondo": null,
+        "titulo": "Tandil Golf Club",
+        "subtitulo": "Gastronomía",
+        "adicional": null,
+        "callToAction": null,
+        "eminent": true,
+        "pagoQR": false,
+        "contactLess": false,
+        "tipoPromocion": "Marca",
+        "link": null,
+        "pagoNFC": false,
+        "flagNovedad": false,
+        "haberes": false,
+        "autogestivas": false,
+        "onTop": false,
+        "proximamente": false,
+        "leyendaDiasAplicacion": "Todos los días",
+        "mediosDePago": [
+          "TarjetaVisa.png",
+          "TarjetaMasterCard.png",
+          "TarjetaAmericanExpress.png"
+        ],
+        "modeloAtencion": {
+          "nombre": "Eminent",
+          "exclusivo": true
+        },
+        "idExperiencia": null,
+        "esRegresiva": false,
+        "fechaHasta": "2026-12-31T00:00:00"
+      },
+      {
+        "id": 150672,
+        "promocion": "Hasta 6 cuotas sin interés",
+        "idMarca": 122059,
+        "imagen": "cascanueces.png",
+        "fondo": null,
+        "titulo": "Teatro Colón: El Cascanueces",
+        "subtitulo": "Entretenimiento",
+        "adicional": null,
+        "callToAction": null,
+        "eminent": false,
+        "pagoQR": false,
+        "contactLess": false,
+        "tipoPromocion": "Marca",
+        "link": null,
+        "pagoNFC": false,
+        "flagNovedad": false,
+        "haberes": false,
+        "autogestivas": false,
+        "onTop": false,
+        "proximamente": false,
+        "leyendaDiasAplicacion": "Todos los días",
+        "mediosDePago": [
+          "TarjetaVisa.png",
+          "TarjetaMasterCard.png"
+        ],
+        "modeloAtencion": {
+          "nombre": "Masivo",
+          "exclusivo": false
+        },
+        "idExperiencia": null,
+        "esRegresiva": false,
+        "fechaHasta": "2026-12-27T00:00:00"
+      },
+      {
+        "id": 170216,
+        "promocion": "15% de ahorro y hasta 12 cuotas sin interés",
+        "idMarca": 3475,
+        "imagen": "fiter_180.png",
+        "fondo": null,
+        "titulo": "Fiter",
+        "subtitulo": "Salud y Bienestar",
+        "adicional": null,
+        "callToAction": null,
+        "eminent": true,
+        "pagoQR": true,
+        "contactLess": false,
+        "tipoPromocion": "Marca",
+        "link": null,
+        "pagoNFC": false,
+        "flagNovedad": false,
+        "haberes": false,
+        "autogestivas": false,
+        "onTop": false,
+        "proximamente": false,
+        "leyendaDiasAplicacion": "Todos los días",
+        "mediosDePago": [
+          "TarjetaVisa.png",
+          "TarjetaMasterCard.png",
+          "TarjetaAmericanExpress.png"
+        ],
+        "modeloAtencion": {
+          "nombre": "Eminent",
+          "exclusivo": true
+        },
+        "idExperiencia": null,
+        "esRegresiva": false,
+        "fechaHasta": "2026-12-31T00:00:00"
+      }
+    ],
+    "totalSize": 4
+  }
+}
