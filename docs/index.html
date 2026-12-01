@@ -2,9 +2,15 @@
 <html lang="es-AR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar de descuentos</title>
-  <meta name="description" content="Promociones y descuentos vigentes de MODO, Banco Galicia y Carrefour Argentina." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Radar de descuentos — Promos de hoy en Argentina</title>
+  <meta name="description" content="Encontrá rápido el mejor descuento usable hoy con MODO, Banco Galicia y Carrefour Argentina." />
+  <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e1012" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%230d8a52%27/%3E%3Cg fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M16 6a10 10 0 1 0 10 10%27/%3E%3Cpath d=%27M16 10.5a5.5 5.5 0 1 0 5.5 5.5%27/%3E%3Cpath d=%27M16 16l7-7%27/%3E%3C/g%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%271.8%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
   <script>
     (function () {
@@ -18,139 +24,307 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Ir a las promociones</a>
+
+  <!-- Compact Header -->
   <header class="site-header">
-    <div class="container header-inner">
+    <div class="shell header-inner">
       <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 9 9" />
+            <path d="M12 7a5 5 0 1 0 5 5" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+            <path d="M12 12l6.5-6.5" />
+          </svg>
+        </div>
+        <div class="brand-copy">
           <h1>Radar de descuentos</h1>
-          <p class="subtitle">Promos vigentes de MODO, Galicia y Carrefour</p>
+          <p class="header-updated" id="last-updated">Cargando actualización…</p>
         </div>
       </div>
 
-      <button
-        id="theme-toggle"
-        class="theme-toggle"
-        type="button"
-        aria-label="Cambiar tema claro u oscuro"
-      >
-        <span class="theme-icon" id="theme-icon" aria-hidden="true"></span>
-        <span id="theme-label">Tema</span>
-      </button>
+      <div class="header-actions">
+        <div class="health-anchor">
+          <button
+            id="health-btn"
+            class="icon-pill"
+            type="button"
+            aria-expanded="false"
+            aria-controls="health-popover"
+            aria-label="Estado de fuentes de promociones"
+          >
+            <span class="health-dots" id="health-dots" aria-hidden="true">
+              <span class="h-dot h-dot--loading"></span>
+              <span class="h-dot h-dot--loading"></span>
+              <span class="h-dot h-dot--loading"></span>
+            </span>
+            <span class="health-label">Fuentes</span>
+          </button>
+
+          <div id="health-popover" class="health-popover" role="dialog" aria-label="Estado de fuentes" hidden>
+            <div class="popover-head">
+              <strong>Estado de fuentes</strong>
+              <span id="popover-time" class="popover-time tabular"></span>
+            </div>
+            <ul id="health-list" class="health-list"></ul>
+          </div>
+        </div>
+
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Cambiar tema claro u oscuro"
+        >
+          <span id="theme-icon" class="theme-icon" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="container main-content">
-    <section class="status-bar" aria-label="Estado de fuentes">
-      <div class="status-sources" id="source-status-list">
-        <span class="status-pill status-pill--loading">Cargando fuentes…</span>
-      </div>
-      <div class="status-updated" id="last-updated">Última actualización: —</div>
-    </section>
-
-    <section class="controls-panel" aria-label="Filtros y búsqueda">
-      <div class="search-row">
-        <label class="sr-only" for="search-input">Buscar promociones</label>
-        <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8" />
-            <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+  <!-- Sticky Search + Hoy Strip -->
+  <div class="sticky-toolbar">
+    <div class="shell toolbar-inner">
+      <div class="search-field">
+        <label class="sr-only" for="search-input">Buscar comercio o producto</label>
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8" />
+          <path d="M13.6 13.6L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          inputmode="search"
+          enterkeyhint="search"
+          placeholder="Buscar comercio o producto (ej. Carrefour, café)…"
+          autocomplete="off"
+        />
+        <button
+          id="search-clear"
+          class="search-clear"
+          type="button"
+          aria-label="Borrar búsqueda"
+          hidden
+        >
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l8 8M14 6l-8 8" />
           </svg>
-          <input
-            id="search-input"
-            type="search"
-            placeholder="Buscar comercio, producto o rubro (ej. COTO, café, supermercados)…"
-            autocomplete="off"
-          />
-          <button
-            id="search-clear"
-            class="search-clear"
-            type="button"
-            aria-label="Borrar búsqueda"
-            hidden
-          >&times;</button>
+        </button>
+      </div>
+
+      <label class="today-pill" for="today-toggle">
+        <input id="today-toggle" type="checkbox" checked />
+        <span class="today-switch" aria-hidden="true">
+          <span class="today-knob"></span>
+        </span>
+        <span class="today-copy">
+          <strong>Hoy</strong>
+          <span id="today-weekday" class="today-weekday"></span>
+        </span>
+      </label>
+    </div>
+
+    <!-- Horizontal Scrollable Quick Categories -->
+    <nav class="categories-strip" aria-label="Categorías rápidas">
+      <div class="shell">
+        <div id="category-chips" class="category-rail" role="tablist"></div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- App Shell: Desktop Sidebar + Main Content -->
+  <div class="shell app-layout">
+    <!-- Backdrop for Mobile Bottom Sheet -->
+    <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+
+    <!-- Filters: Sidebar on Desktop (>=1024px), Bottom Sheet on Mobile -->
+    <aside
+      id="filter-panel"
+      class="filter-panel"
+      aria-label="Filtros avanzados"
+    >
+      <div class="sheet-handle" aria-hidden="true"><span></span></div>
+
+      <div class="filter-panel-head">
+        <h2>Filtros</h2>
+        <div class="filter-head-actions">
+          <button id="panel-clear-btn" class="text-btn" type="button" hidden>Limpiar</button>
+          <button id="sheet-close-btn" class="icon-btn icon-btn--sm mobile-only" type="button" aria-label="Cerrar filtros">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg>
+          </button>
         </div>
       </div>
 
-      <div class="chip-groups">
-        <div class="chip-group">
-          <span class="chip-group-label">Fuente</span>
-          <div class="chips" id="source-chips" role="group" aria-label="Filtrar por fuente"></div>
+      <div class="filter-panel-body">
+        <div class="filter-section">
+          <label class="filter-label" for="sort-select">Ordenar por</label>
+          <select id="sort-select" class="select-input">
+            <option value="discount_desc">Mayor descuento</option>
+            <option value="expiring_soon">Vencen pronto</option>
+            <option value="newest">Más nuevas</option>
+          </select>
         </div>
 
-        <div class="chip-group">
-          <span class="chip-group-label">Medio de pago</span>
-          <div class="chips" id="payment-chips" role="group" aria-label="Filtrar por medio de pago"></div>
-        </div>
-      </div>
-
-      <div class="control-bar">
-        <div class="slider-control">
-          <label for="min-discount">
-            Descuento mínimo:
-            <strong id="min-discount-value" class="tabular">Todos</strong>
-          </label>
+        <div class="filter-section">
+          <div class="filter-label-row">
+            <label class="filter-label" for="min-discount">Descuento mínimo</label>
+            <strong id="min-discount-value" class="filter-value tabular">Todos</strong>
+          </div>
           <input
             id="min-discount"
+            class="range-input"
             type="range"
             min="0"
             max="50"
             step="5"
             value="0"
           />
+          <div class="range-ticks tabular" aria-hidden="true">
+            <span>0%</span>
+            <span>25%</span>
+            <span>50%</span>
+          </div>
         </div>
 
-        <label class="toggle-control" for="only-new-toggle">
-          <input id="only-new-toggle" type="checkbox" />
-          <span class="toggle-track" aria-hidden="true">
-            <span class="toggle-thumb"></span>
-          </span>
-          <span>Solo nuevas <small>(24 h)</small></span>
-        </label>
+        <div class="filter-section">
+          <span class="filter-label">Medio de pago</span>
+          <div id="payment-chips" class="filter-chips" role="group" aria-label="Medios de pago"></div>
+        </div>
 
-        <div class="sort-control">
-          <label for="sort-select">Ordenar</label>
-          <select id="sort-select">
-            <option value="discount_desc">Mayor descuento</option>
-            <option value="expiring_soon">Vencen pronto</option>
-            <option value="installments_desc">Más cuotas</option>
-            <option value="merchant_asc">Comercio A–Z</option>
-          </select>
+        <div class="filter-section">
+          <span class="filter-label">Fuente</span>
+          <div id="source-chips" class="filter-chips" role="group" aria-label="Fuentes"></div>
+        </div>
+
+        <div class="filter-section">
+          <label class="check-row" for="only-new-toggle">
+            <input id="only-new-toggle" type="checkbox" />
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-text">
+              Solo nuevas
+              <small>Descubiertas en las últimas 24 h</small>
+            </span>
+          </label>
         </div>
       </div>
-    </section>
 
-    <section class="results-meta" aria-live="polite">
-      <p id="results-count" class="results-count">Cargando promociones…</p>
-      <button id="reset-filters" class="btn-link" type="button" hidden>
-        Limpiar filtros
-      </button>
-    </section>
+      <div class="sheet-footer mobile-only">
+        <button id="sheet-apply-btn" class="btn-primary" type="button">
+          Ver resultados
+        </button>
+      </div>
+    </aside>
 
-    <section id="error-banner" class="state-card state-card--error" hidden>
-      <h2>No pudimos cargar las promociones</h2>
-      <p id="error-message">Revisá que <code>data/promos.json</code> esté disponible.</p>
-    </section>
+    <!-- Main Column -->
+    <main id="main-content" class="main-column">
+      <!-- Active Filter Chips + Result Count -->
+      <section class="results-bar" aria-label="Resumen de resultados">
+        <div class="results-bar-top">
+          <p id="results-count" class="results-count tabular" aria-live="polite">
+            Cargando promociones…
+          </p>
+          <button id="clear-all-btn" class="text-btn" type="button" hidden>
+            Limpiar filtros
+          </button>
+        </div>
+        <div id="active-filters" class="active-filters" hidden></div>
+      </section>
 
-    <section id="empty-state" class="state-card" hidden>
-      <h2>Sin resultados para estos filtros</h2>
-      <p>Probá bajar el descuento mínimo, limpiar la búsqueda o elegir otra fuente.</p>
-      <button id="empty-reset" class="btn-secondary" type="button">Ver todas las promociones</button>
-    </section>
+      <!-- Highlights Carousel -->
+      <section id="highlights-section" class="highlights-section" aria-labelledby="highlights-heading" hidden>
+        <div class="section-head">
+          <div>
+            <h2 id="highlights-heading">Lo mejor de hoy</h2>
+            <p id="highlights-sub" class="section-sub">Los mayores ahorros vigentes para usar ahora</p>
+          </div>
+          <div class="carousel-nav desktop-only" aria-label="Mover destacados">
+            <button id="carousel-prev" class="icon-btn icon-btn--sm" type="button" aria-label="Anterior">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12.5 5l-5 5 5 5" />
+              </svg>
+            </button>
+            <button id="carousel-next" class="icon-btn icon-btn--sm" type="button" aria-label="Siguiente">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7.5 5l5 5-5 5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="highlights-track" class="highlights-track" role="region" aria-label="Destacados"></div>
+      </section>
 
-    <section id="promos-grid" class="promos-grid" aria-label="Listado de promociones"></section>
+      <!-- Loading Skeletons -->
+      <section id="loading-state" class="skeleton-grid" aria-label="Cargando promociones">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </section>
 
-    <div class="load-more-wrap" id="load-more-wrap" hidden>
-      <button id="load-more-btn" class="btn-secondary" type="button">
-        Cargar más promociones
-      </button>
-    </div>
-  </main>
+      <!-- Error State -->
+      <section id="error-state" class="state-box state-box--error" hidden>
+        <div class="state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16h.01" />
+          </svg>
+        </div>
+        <h2>No pudimos cargar las promociones</h2>
+        <p id="error-message">Revisá tu conexión o intentá nuevamente en unos segundos.</p>
+        <button id="retry-btn" class="btn-primary" type="button">Reintentar</button>
+      </section>
+
+      <!-- Empty State -->
+      <section id="empty-state" class="state-box" hidden>
+        <div class="state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5M8.5 11h5" />
+          </svg>
+        </div>
+        <h2>No encontramos promos con estos filtros</h2>
+        <p id="empty-hint">Probá relajar algún filtro o ver promos de otros días de la semana.</p>
+        <div class="state-actions">
+          <button id="empty-disable-today" class="btn-secondary" type="button" hidden>Ver todos los días</button>
+          <button id="empty-clear-all" class="btn-primary" type="button">Limpiar filtros</button>
+        </div>
+      </section>
+
+      <!-- Main Promo List -->
+      <section id="list-section" class="list-section" aria-label="Todas las promociones">
+        <div id="promos-grid" class="promos-grid"></div>
+        <div id="scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
+        <div id="load-more-wrap" class="load-more-wrap" hidden>
+          <button id="load-more-btn" class="btn-secondary" type="button">Cargar más</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Floating Filter Button -->
+  <button
+    id="mobile-filter-fab"
+    class="filter-fab mobile-only"
+    type="button"
+    aria-haspopup="dialog"
+    aria-controls="filter-panel"
+    aria-expanded="false"
+  >
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+      <path d="M3 5h14M6 10h8M8.5 15h3" />
+    </svg>
+    <span id="fab-label">Filtros</span>
+  </button>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>Datos actualizados automáticamente desde fuentes públicas oficiales.</p>
-      <p class="footer-note">Verificá siempre topes y condiciones vigentes en el sitio de cada entidad.</p>
+    <div class="shell footer-inner">
+      <p>Radar personal de promociones en Argentina · MODO, Galicia y Carrefour.</p>
+      <p class="footer-muted">Verificá topes y vigencia en el sitio oficial antes de pagar.</p>
     </div>
   </footer>
 
