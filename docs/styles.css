@@ -54,6 +54,10 @@
   --mp-text: #0369a1;
   --mp-border: #bae0fd;
 
+  --premium-bg: #1e242b;
+  --premium-text: #f3e8c8;
+  --premium-border: #3a424d;
+
   --new-bg: #14171a;
   --new-text: #ffffff;
 
@@ -116,6 +120,10 @@
     --mp-text: #7dd3fc;
     --mp-border: rgba(56, 189, 248, 0.32);
 
+    --premium-bg: rgba(250, 204, 21, 0.14);
+    --premium-text: #fde68a;
+    --premium-border: rgba(250, 204, 21, 0.32);
+
     --new-bg: #f3f5f7;
     --new-text: #0e1012;
 
@@ -170,6 +178,10 @@
   --mp-text: #7dd3fc;
   --mp-border: rgba(56, 189, 248, 0.32);
 
+  --premium-bg: rgba(250, 204, 21, 0.14);
+  --premium-text: #fde68a;
+  --premium-border: rgba(250, 204, 21, 0.32);
+
   --new-bg: #f3f5f7;
   --new-text: #0e1012;
 
@@ -209,7 +221,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body.sheet-open {
+body.sheet-open,
+body.modal-open {
   overflow: hidden;
 }
 
@@ -276,7 +289,7 @@ select {
 }
 
 /* ==========================================================================
-   1. Compact Header
+   1. Compact Header + Unified City Selector
    ========================================================================== */
 .site-header {
   background: var(--bg);
@@ -288,7 +301,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 
 .brand {
@@ -299,9 +312,9 @@ select {
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
   background: var(--accent);
   color: var(--accent-ink);
   display: grid;
@@ -311,8 +324,8 @@ select {
 }
 
 .brand-mark svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
 }
 
 .brand-copy {
@@ -320,7 +333,7 @@ select {
 }
 
 .brand-copy h1 {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 800;
   line-height: 1.15;
   white-space: nowrap;
@@ -330,7 +343,7 @@ select {
 
 .header-updated {
   margin: 2px 0 0;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -340,8 +353,48 @@ select {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
+}
+
+.location-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  max-width: 148px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.location-pill:hover {
+  border-color: var(--accent);
+}
+
+.location-pill-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.location-pin {
+  font-size: 0.84rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.location-caret {
+  font-size: 0.78rem;
+  flex-shrink: 0;
+  opacity: 0.8;
 }
 
 .health-anchor {
@@ -352,8 +405,8 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -400,8 +453,8 @@ select {
 }
 
 .icon-btn {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -419,13 +472,13 @@ select {
 }
 
 .icon-btn--sm {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
 }
 
 .theme-icon {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
   display: inline-flex;
 }
 
@@ -433,7 +486,7 @@ select {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: min(290px, calc(100vw - 32px));
+  width: min(300px, calc(100vw - 32px));
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -473,7 +526,7 @@ select {
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   background: var(--surface-subtle);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .health-row-left {
@@ -484,8 +537,9 @@ select {
 }
 
 .health-row-meta {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
+  text-align: right;
 }
 
 .health-row--error .health-row-meta {
@@ -561,7 +615,6 @@ select {
   color: var(--text-muted);
 }
 
-/* Hide default WebKit search clear so our custom 44px button stays clean */
 #search-input::-webkit-search-cancel-button {
   -webkit-appearance: none;
 }
@@ -737,11 +790,87 @@ select {
 }
 
 /* ==========================================================================
-   3. Layout Shell (Mobile Single Column -> Desktop Sidebar)
+   3. Scope Bar ("En tu ciudad" vs "Online / todo el país")
+   ========================================================================== */
+.scope-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.scope-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.scope-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  min-width: 0;
+}
+
+.scope-tab span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scope-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+.scope-count {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.scope-tab[aria-selected="true"] .scope-count {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.zone-fallback-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* ==========================================================================
+   4. Layout Shell (Mobile Single Column -> Desktop Sidebar)
    ========================================================================== */
 .app-layout {
   flex: 1;
-  padding-top: 16px;
+  padding-top: 14px;
   padding-bottom: 96px;
 }
 
@@ -750,9 +879,10 @@ select {
 }
 
 /* ==========================================================================
-   4. Filter Panel (Mobile Bottom Sheet / Desktop Left Sidebar)
+   5. Filter Panel (Mobile Bottom Sheet / Desktop Left Sidebar)
    ========================================================================== */
-.sheet-backdrop {
+.sheet-backdrop,
+.modal-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(14, 16, 18, 0.56);
@@ -821,7 +951,7 @@ select {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .filter-section {
@@ -834,6 +964,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .filter-label {
@@ -844,12 +975,20 @@ select {
   color: var(--text-muted);
 }
 
+.filter-helper {
+  margin: -4px 0 2px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
 .filter-value {
   font-size: 0.88rem;
   color: var(--accent-text);
 }
 
-.select-input {
+.select-input,
+.text-input {
   width: 100%;
   min-height: 44px;
   padding: 0 12px;
@@ -858,6 +997,9 @@ select {
   background: var(--bg);
   color: var(--text);
   font-size: 0.92rem;
+}
+
+.select-input {
   cursor: pointer;
 }
 
@@ -879,20 +1021,20 @@ select {
 .filter-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
 }
 
 .f-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: 38px;
+  padding: 0 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text-secondary);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.14s ease;
@@ -910,7 +1052,7 @@ select {
 }
 
 .f-chip-count {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   opacity: 0.75;
   font-variant-numeric: tabular-nums;
 }
@@ -980,6 +1122,121 @@ select {
   background: var(--surface-raised);
 }
 
+/* ==========================================================================
+   6. Location Picker Modal
+   ========================================================================== */
+.location-modal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, calc(100vw - 24px));
+  max-height: min(82vh, 680px);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.location-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.location-modal-head h2 {
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.location-modal-sub {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.location-modal-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.loc-carrefour-hint {
+  margin: -4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+}
+
+.loc-city-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.loc-city-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.loc-city-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.loc-city-btn[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.loc-city-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.loc-city-badge {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
 /* Mobile Floating Filter FAB */
 .filter-fab {
   position: fixed;
@@ -1016,7 +1273,7 @@ select {
 }
 
 /* ==========================================================================
-   5. Active Filters & Results Summary
+   7. Active Filters & Results Summary
    ========================================================================== */
 .results-bar {
   display: flex;
@@ -1081,12 +1338,18 @@ select {
   cursor: pointer;
 }
 
+.text-btn--xs {
+  min-height: 28px;
+  font-size: 0.78rem;
+  padding: 0 6px;
+}
+
 .text-btn:hover {
   background: var(--accent-soft);
 }
 
 /* ==========================================================================
-   6. Highlights Carousel ("Lo mejor de hoy")
+   8. Highlights Carousel ("Lo mejor de hoy")
    ========================================================================== */
 .highlights-section {
   margin-bottom: 24px;
@@ -1140,7 +1403,7 @@ select {
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   text-decoration: none;
   color: inherit;
   position: relative;
@@ -1245,7 +1508,7 @@ select {
 }
 
 /* ==========================================================================
-   7. Main Promo Cards (Compact, Scannable, Mobile-First)
+   9. Main Promo Cards + Location & Card Acceptance Metadata
    ========================================================================== */
 .promos-grid {
   display: grid;
@@ -1409,6 +1672,15 @@ select {
   text-decoration: line-through;
 }
 
+.price-teaser {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
 .card-meta-row {
   display: flex;
   flex-wrap: wrap;
@@ -1434,6 +1706,83 @@ select {
   font-weight: 700;
 }
 
+.meta-pill--store {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.meta-pill--inferred {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* Home-city store addresses block */
+.card-addresses {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.address-inline {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.address-details {
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  padding: 6px 10px;
+}
+
+.address-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-secondary);
+  list-style: none;
+}
+
+.address-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.address-details summary::before {
+  content: "▸ ";
+  opacity: 0.7;
+}
+
+.address-details[open] summary::before {
+  content: "▾ ";
+}
+
+.address-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.address-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.maps-link {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.maps-link:hover {
+  text-decoration: underline;
+}
+
 .card-bottom {
   display: flex;
   align-items: center;
@@ -1441,6 +1790,7 @@ select {
   gap: 8px;
   padding-top: 10px;
   border-top: 1px solid var(--border);
+  margin-top: auto;
 }
 
 .pay-badges {
@@ -1488,6 +1838,30 @@ select {
   border-color: var(--mp-border);
 }
 
+.pay-badge--debit {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+
+.pay-badge--credit-only {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-color: var(--warn-border);
+}
+
+.pay-badge--premium {
+  background: var(--premium-bg);
+  color: var(--premium-text);
+  border-color: var(--premium-border);
+}
+
+.pay-badge--unknown {
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  border-style: dashed;
+}
+
 .card-link {
   display: inline-flex;
   align-items: center;
@@ -1512,7 +1886,7 @@ select {
 }
 
 /* ==========================================================================
-   8. Buttons, Skeletons, Empty & Error States, Pagination
+   10. Buttons, Skeletons, Empty & Error States, Pagination
    ========================================================================== */
 .btn-primary,
 .btn-secondary {
@@ -1630,7 +2004,7 @@ select {
   gap: 10px;
   margin-top: 8px;
   width: 100%;
-  max-width: 360px;
+  max-width: 420px;
 }
 
 .state-actions .btn-primary,
@@ -1675,9 +2049,18 @@ select {
 }
 
 /* ==========================================================================
-   9. Responsive Breakpoints
+   11. Responsive Breakpoints
    ========================================================================== */
 @media (min-width: 560px) {
+  .brand-copy h1 {
+    font-size: 1.15rem;
+  }
+
+  .location-pill {
+    max-width: 210px;
+    padding: 0 13px;
+  }
+
   .health-label {
     display: inline;
   }
@@ -1705,7 +2088,7 @@ select {
 
   .app-layout {
     display: grid;
-    grid-template-columns: 276px minmax(0, 1fr);
+    grid-template-columns: 284px minmax(0, 1fr);
     gap: 24px;
     align-items: start;
     padding-top: 20px;

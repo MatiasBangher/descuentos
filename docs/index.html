@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Radar de descuentos — Promos de hoy en Argentina</title>
-  <meta name="description" content="Encontrá rápido el mejor descuento usable hoy con MODO, Banco Galicia y Carrefour Argentina." />
+  <meta name="description" content="Encontrá rápido el mejor descuento usable hoy en tu ciudad con MODO, Banco Galicia y Carrefour Argentina." />
   <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0e1012" media="(prefers-color-scheme: dark)" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,6 +45,21 @@
       </div>
 
       <div class="header-actions">
+        <!-- Unified City Selector -->
+        <button
+          id="location-btn"
+          class="location-pill"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="location-modal"
+          aria-expanded="false"
+          aria-label="Elegir ciudad"
+        >
+          <span class="location-pin" aria-hidden="true">📍</span>
+          <span id="location-btn-label" class="location-pill-text">Corrientes</span>
+          <span class="location-caret" aria-hidden="true">▾</span>
+        </button>
+
         <div class="health-anchor">
           <button
             id="health-btn"
@@ -159,6 +174,16 @@
       </div>
 
       <div class="filter-panel-body">
+        <!-- Galicia Debit/Credit Card Filter -->
+        <div class="filter-section">
+          <div class="filter-label-row">
+            <span class="filter-label">Tu tarjeta Galicia</span>
+            <button id="gcard-all-btn" class="text-btn text-btn--xs" type="button">Todas</button>
+          </div>
+          <p class="filter-helper">Filtra promos de Galicia según tus tarjetas. Las sin confirmar siguen visibles.</p>
+          <div id="galicia-card-chips" class="filter-chips" role="group" aria-label="Tu tarjeta Galicia"></div>
+        </div>
+
         <div class="filter-section">
           <label class="filter-label" for="sort-select">Ordenar por</label>
           <select id="sort-select" class="select-input">
@@ -220,6 +245,34 @@
 
     <!-- Main Column -->
     <main id="main-content" class="main-column">
+      <!-- Scope Switcher: En tu ciudad vs Online / todo el país -->
+      <section class="scope-bar" aria-label="Alcance geográfico">
+        <div class="scope-tabs" role="tablist" aria-label="Dónde usar las promos">
+          <button
+            id="scope-city-btn"
+            class="scope-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+          >
+            <span id="scope-city-label">En Corrientes</span>
+            <span id="scope-city-count" class="scope-count tabular">0</span>
+          </button>
+          <button
+            id="scope-online-btn"
+            class="scope-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            <span>Online / todo el país</span>
+            <span id="scope-online-count" class="scope-count tabular">0</span>
+          </button>
+        </div>
+
+        <p id="zone-fallback-note" class="zone-fallback-note" hidden></p>
+      </section>
+
       <!-- Active Filter Chips + Result Count -->
       <section class="results-bar" aria-label="Resumen de resultados">
         <div class="results-bar-top">
@@ -290,6 +343,7 @@
         <h2>No encontramos promos con estos filtros</h2>
         <p id="empty-hint">Probá relajar algún filtro o ver promos de otros días de la semana.</p>
         <div class="state-actions">
+          <button id="empty-switch-online" class="btn-secondary" type="button" hidden>Ver online / todo el país</button>
           <button id="empty-disable-today" class="btn-secondary" type="button" hidden>Ver todos los días</button>
           <button id="empty-clear-all" class="btn-primary" type="button">Limpiar filtros</button>
         </div>
@@ -304,6 +358,56 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Location Picker Modal -->
+  <div id="location-backdrop" class="modal-backdrop" hidden></div>
+  <div
+    id="location-modal"
+    class="location-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="location-modal-title"
+    hidden
+  >
+    <div class="location-modal-head">
+      <div>
+        <h2 id="location-modal-title">Elegí tu ciudad</h2>
+        <p class="location-modal-sub">Mostramos locales de Galicia, cadenas en MODO y precios de Carrefour para tu zona.</p>
+      </div>
+      <button id="location-close-btn" class="icon-btn icon-btn--sm" type="button" aria-label="Cerrar selector de ciudad">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="location-modal-body">
+      <div class="filter-section">
+        <span class="filter-label">Accesos rápidos</span>
+        <div id="loc-quick-cities" class="filter-chips"></div>
+      </div>
+
+      <div class="filter-section">
+        <label class="filter-label" for="loc-province-select">Provincia</label>
+        <select id="loc-province-select" class="select-input"></select>
+      </div>
+
+      <div class="filter-section">
+        <label class="filter-label" for="loc-city-search">Localidad</label>
+        <input
+          id="loc-city-search"
+          class="text-input"
+          type="search"
+          placeholder="Buscar localidad en la provincia…"
+          autocomplete="off"
+        />
+      </div>
+
+      <p id="loc-carrefour-hint" class="loc-carrefour-hint"></p>
+
+      <ul id="loc-city-list" class="loc-city-list" role="listbox" aria-label="Localidades disponibles"></ul>
+    </div>
   </div>
 
   <!-- Mobile Floating Filter Button -->
@@ -324,7 +428,7 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <p>Radar personal de promociones en Argentina · MODO, Galicia y Carrefour.</p>
-      <p class="footer-muted">Verificá topes y vigencia en el sitio oficial antes de pagar.</p>
+      <p class="footer-muted">Verificá topes, medios de pago y vigencia en el sitio oficial antes de pagar.</p>
     </div>
   </footer>
 
