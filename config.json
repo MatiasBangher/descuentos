@@ -1,0 +1,19 @@
+{
+  "payment_methods": [
+    "MODO",
+    "Galicia",
+    "Mercado Pago"
+  ],
+  "carrefour_watchlist": [
+    "cafe",
+    "aceite",
+    "leche",
+    "yerba",
+    "arroz",
+    "fideos"
+  ],
+  "request_delay_seconds": 1.2,
+  "request_timeout_seconds": 20,
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "output_path": "docs/data/promos.json"
+}
