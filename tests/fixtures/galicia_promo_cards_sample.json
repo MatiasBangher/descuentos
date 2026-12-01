@@ -1,0 +1,57 @@
+{
+  "191348": {
+    "data": {
+      "tarjetas": {
+        "debito": ["Vdebito80x80azul.png"],
+        "credito": ["TarjetaVisa.png"]
+      },
+      "modeloAtencion": {
+        "nombre": "Masivo",
+        "exclusivo": false
+      }
+    }
+  },
+  "191349": {
+    "data": {
+      "tarjetas": {
+        "debito": [],
+        "credito": ["TarjetaVisa.png", "Visa_Black.png", "Visaelite.png"]
+      },
+      "modeloAtencion": {
+        "nombre": "Eminent",
+        "exclusivo": true
+      }
+    }
+  },
+  "150672": {
+    "data": {
+      "tarjetas": {
+        "debito": [],
+        "credito": [
+          "TarjetaVisa.png",
+          "TarjetaMasterCard.png",
+          "Visa_Black.png",
+          "Master_Black.png",
+          "Visaelite.png",
+          "Masterelite.png"
+        ]
+      },
+      "modeloAtencion": {
+        "nombre": "Masivo",
+        "exclusivo": false
+      }
+    }
+  },
+  "199999": {
+    "data": {
+      "tarjetas": {
+        "debito": [],
+        "credito": ["Visa_Black.png", "Master_Black.png"]
+      },
+      "modeloAtencion": {
+        "nombre": "Masivo",
+        "exclusivo": false
+      }
+    }
+  }
+}

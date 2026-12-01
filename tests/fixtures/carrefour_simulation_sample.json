@@ -1,0 +1,53 @@
+{
+  "items": [
+    {
+      "id": "279678",
+      "seller": "1",
+      "listPrice": 620000,
+      "price": 403000,
+      "sellingPrice": 403000,
+      "availability": "available",
+      "priceTags": []
+    },
+    {
+      "id": "88485",
+      "seller": "1",
+      "listPrice": 328900,
+      "price": 328900,
+      "sellingPrice": 246700,
+      "availability": "available",
+      "priceTags": [
+        {
+          "name": "discount@price-a1b2c3d4-e5f6-7890-abcd-ef1234567890#1",
+          "identifier": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      ]
+    },
+    {
+      "id": "999001",
+      "seller": "1",
+      "listPrice": 150000,
+      "price": 150000,
+      "sellingPrice": 150000,
+      "availability": "available",
+      "priceTags": []
+    },
+    {
+      "id": "3163",
+      "seller": "1",
+      "listPrice": 400000,
+      "price": 250000,
+      "sellingPrice": 250000,
+      "availability": "withoutStock",
+      "priceTags": []
+    }
+  ],
+  "ratesAndBenefitsData": {
+    "rateAndBenefitsIdentifiers": [
+      {
+        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "name": "2do al 50% en Yerbas"
+      }
+    ]
+  }
+}

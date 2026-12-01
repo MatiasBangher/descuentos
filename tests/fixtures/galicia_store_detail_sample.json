@@ -1,0 +1,28 @@
+{
+  "data": {
+    "idLocal": 1003,
+    "nombreMarca": "Freddo",
+    "calle": "SAN JUAN",
+    "numero": "855",
+    "aclaracion": "",
+    "codigoPostal": "3400",
+    "localidadNombre": "CORRIENTES",
+    "provinciaNombre": "CORRIENTES",
+    "promociones": [
+      {
+        "id": 191348,
+        "leyendaAhorro": "20% de ahorro",
+        "leyendaDiasAplicacion": "Todos los días",
+        "fechaHasta": "2027-01-31",
+        "pagoQR": true
+      },
+      {
+        "id": 191349,
+        "leyendaAhorro": "25% de ahorro",
+        "leyendaDiasAplicacion": "Viernes",
+        "fechaHasta": "2027-01-31",
+        "pagoQR": true
+      }
+    ]
+  }
+}

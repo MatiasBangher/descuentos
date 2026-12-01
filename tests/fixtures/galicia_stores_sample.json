@@ -1,0 +1,48 @@
+{
+  "data": {
+    "list": [
+      {
+        "id": 1001,
+        "nombre": "Changomas",
+        "localidad": "CORRIENTES",
+        "provincia": "CORRIENTES",
+        "categoriaMarca": "Supermercados"
+      },
+      {
+        "id": 1002,
+        "nombre": "HiperChangomas",
+        "localidad": "CORRIENTES",
+        "provincia": "CORRIENTES",
+        "categoriaMarca": "Supermercados"
+      },
+      {
+        "id": 1003,
+        "nombre": "Freddo",
+        "localidad": "CORRIENTES",
+        "provincia": "CORRIENTES",
+        "categoriaMarca": "Gastronomía"
+      },
+      {
+        "id": 1004,
+        "nombre": "Supermercados La Anonima",
+        "localidad": "CORRIENTES",
+        "provincia": "CORRIENTES",
+        "categoriaMarca": "Supermercados"
+      },
+      {
+        "id": 2001,
+        "nombre": "Freddo",
+        "localidad": "RESISTENCIA",
+        "provincia": "CHACO",
+        "categoriaMarca": "Gastronomía"
+      },
+      {
+        "id": 3001,
+        "nombre": "COTO",
+        "localidad": "CAPITAL FEDERAL",
+        "provincia": "CAPITAL FEDERAL",
+        "categoriaMarca": "Supermercados"
+      }
+    ]
+  }
+}
