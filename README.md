@@ -53,8 +53,23 @@ Galicia's catalog endpoint does not distinguish debit vs credit eligibility, so 
 - `scraper/sources/{modo,galicia,carrefour}.py` — Each source exposes live `fetch*` functions plus pure offline-testable parsers.
 - `scraper/main.py` — Fault-isolated orchestrator (per-source and per-zone preservation on failure), `first_seen` / 24h `is_new` tracking, expiry filtering, location & card enrichment, and atomic compact JSON output.
 - `scraper/notify.py` — No-op notification seam (`notify(new_promos)`) ready for future Telegram alerts.
-- `docs/` — Mobile-first static web UI (Spanish copy, light/dark theme, unified city picker, `"En tu ciudad"` vs `"Online / todo el país"` tabs, `"Hoy"` filter, `"Tu tarjeta Galicia"` filter, and URL + `localStorage` state). In `docs/app.js`, pure data/filtering/matching logic lives in `window.RadarEngine` separated from DOM rendering.
+- `docs/` — Mobile-first static web UI ("shelf tag" design: yellow price tags, Archivo font, light/dark). `docs/engine.js` holds the DOM-free `window.RadarEngine` (matching, filtering, sorting); `docs/app.js` holds state, URL/`localStorage` persistence and rendering.
 - `.github/workflows/scrape.yml` — Scheduled every 30 minutes (plus manual dispatch) to refresh `docs/data/`.
+
+## Data Contract (consumed by the web)
+
+`docs/data/promos.json`: `generated_at`, `profile` (`payment_methods` the owner has, `galicia_cards`), `location`, `sources` (status per source, Carrefour per zone), `carrefour_files` (`zone → data/carrefour/<zone>.json`, lazy-loaded per selected zone) and `promos`.
+
+Promo fields beyond the basics (`id`, `source`, `title`, `merchant`, `benefit`, `discount_pct`, `installments`, `payment_methods`, `days`, `valid_until`, `url`, `image`, `first_seen`, `is_new`):
+
+- `promo_type`: `price_drop` | `multibuy` | `second_unit` | `payment_method` (bank/wallet/card promos).
+- `deal`: `{label, buy, pay, second_unit_pct, max_units, combinable, online_only, requires_loyalty, starts, ends}` or `null`.
+- `effective_pct`: real per-unit saving (3x2 → 33, 2do al 70% → 35, combined with any price drop). The UI sorts by it.
+- `price`, `list_price` (Carrefour, ARS, per measurement unit), `zone`, `store`.
+- `cards` (Galicia): `{debit, credit, premium}`; `premium` = exclusive to Galicia Eminent clients (hidden unless "Soy cliente Eminent").
+- `is_online`, `location_inferred` (MODO chain presence estimated from Galicia's store directory), `merchant_key`.
+
+Expiry decisions use Argentina's calendar day (UTC-3), not UTC.
 
 ## Running Locally
 
