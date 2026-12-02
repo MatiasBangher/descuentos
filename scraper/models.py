@@ -4,8 +4,19 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
+
+# Argentina has no DST: promo validity dates are local (UTC-3) calendar days.
+AR_TZ = timezone(timedelta(hours=-3))
+
+
+def local_today(now: datetime | None = None) -> date:
+    """Return today's date in Argentina for expiry decisions."""
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    return current.astimezone(AR_TZ).date()
 
 _DISCOUNT_RE = re.compile(r"\b(\d{1,3})\s*%")
 _INSTALLMENTS_RE = re.compile(r"\b(\d{1,2})\s+cuotas?\b", re.IGNORECASE)
@@ -63,6 +74,12 @@ class Promo:
     location_inferred: bool = False
     is_online: bool = False
     cards: dict[str, Any] | None = None
+    promo_type: str = "payment_method"
+    deal: dict[str, Any] | None = None
+    effective_pct: int | None = None
+    price: float | None = None
+    list_price: float | None = None
+    merchant_key: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize this promo to a JSON-compatible dictionary."""
@@ -73,6 +90,13 @@ class Promo:
         """Deserialize a promo from a dictionary."""
         raw_cards = data.get("cards")
         cards = dict(raw_cards) if isinstance(raw_cards, dict) else None
+        raw_deal = data.get("deal")
+        deal = dict(raw_deal) if isinstance(raw_deal, dict) else None
+        discount_pct = data.get("discount_pct")
+        effective_pct = data.get("effective_pct")
+        if effective_pct is None and isinstance(discount_pct, int):
+            effective_pct = discount_pct
+        default_type = "price_drop" if str(data.get("source")) == "carrefour" else "payment_method"
         return cls(
             id=str(data["id"]),
             source=str(data["source"]),
@@ -80,7 +104,7 @@ class Promo:
             merchant=str(data["merchant"]),
             category=data.get("category"),
             benefit=str(data.get("benefit", "")),
-            discount_pct=data.get("discount_pct"),
+            discount_pct=discount_pct,
             installments=data.get("installments"),
             payment_methods=list(data.get("payment_methods") or []),
             days=data.get("days"),
@@ -94,4 +118,10 @@ class Promo:
             location_inferred=bool(data.get("location_inferred", False)),
             is_online=bool(data.get("is_online", False)),
             cards=cards,
+            promo_type=str(data.get("promo_type") or default_type),
+            deal=deal,
+            effective_pct=effective_pct,
+            price=data.get("price"),
+            list_price=data.get("list_price"),
+            merchant_key=data.get("merchant_key"),
         )

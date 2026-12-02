@@ -43,7 +43,16 @@ BRAND_ALIAS_GROUPS: tuple[tuple[str, ...], ...] = (
     ("farmaplus", "farmaciasfarmaplus"),
     ("coto", "cotosupermercados"),
     ("jumbo", "supermercadosjumbo"),
-    ("carrefour", "hipercarrefour", "carrefourmarket", "carrefourexpress"),
+    (
+        "carrefour",
+        "hipercarrefour",
+        "carrefourmarket",
+        "carrefourexpress",
+        "carrefourmaxi",
+        "carrefouronline",
+        "carrefourcomar",
+        "supermercadoscarrefour",
+    ),
     ("disco", "supermercadosdisco"),
     ("vea", "supermercadosvea"),
     ("makro", "mayoristamakro"),
@@ -77,7 +86,11 @@ def expand_brand_keys(name: str | None) -> set[str]:
     if not base:
         return set()
     aliases = _ALIAS_LOOKUP.get(base)
-    return set(aliases) if aliases else {base}
+    if aliases:
+        return set(aliases)
+    if "carrefour" in base:
+        return set(_ALIAS_LOOKUP["carrefour"]) | {base}
+    return {base}
 
 
 def canonical_brand_key(name: str | None) -> str:
@@ -88,6 +101,8 @@ def canonical_brand_key(name: str | None) -> str:
     for group in BRAND_ALIAS_GROUPS:
         if base in group:
             return group[0]
+    if "carrefour" in base:
+        return "carrefour"
     return base
 
 

@@ -12,6 +12,7 @@ from typing import Any, Iterable
 
 import requests
 
+from scraper import locations
 from scraper.models import (
     Promo,
     extract_discount_pct,
@@ -370,12 +371,24 @@ def sync_cards_cache(
     own_session = session is None
     client = session or build_session(cfg.get("user_agent"))
     updated_count = 0
+    # Hard bounds so a slow or rate-limiting Galicia API never stalls the 30-min cron.
+    budget_seconds = float(cfg.get("cards_time_budget_seconds", 150))
+    max_consecutive_failures = int(cfg.get("cards_max_consecutive_failures", 5))
+    started = time.monotonic()
+    consecutive_failures = 0
     try:
         for idx, pid in enumerate(to_fetch):
+            if time.monotonic() - started > budget_seconds:
+                logger.warning("Galicia cards: time budget of %.0fs reached after %d promos; resuming next run.", budget_seconds, idx)
+                break
+            if consecutive_failures >= max_consecutive_failures:
+                logger.warning("Galicia cards: %d consecutive failures; stopping until next run.", consecutive_failures)
+                break
             if idx > 0:
                 time.sleep(delay)
             try:
                 cards = fetch_promo_cards(pid, session=client, timeout=timeout)
+                consecutive_failures = 0
                 if cards is not None:
                     cache[pid] = {
                         "debit": cards["debit"],
@@ -385,6 +398,7 @@ def sync_cards_cache(
                     }
                     updated_count += 1
             except Exception as exc:
+                consecutive_failures += 1
                 logger.warning("Failed fetching Galicia cards for promo %s: %s", pid, exc)
     finally:
         if own_session:
@@ -488,6 +502,7 @@ def parse(
         category = str(category_raw).strip() if category_raw else None
         days_raw = item.get("leyendaDiasAplicacion")
         days = str(days_raw).strip() if days_raw else None
+        discount_pct = extract_discount_pct(benefit)
 
         promos.append(
             Promo(
@@ -497,7 +512,7 @@ def parse(
                 merchant=merchant,
                 category=category or None,
                 benefit=benefit,
-                discount_pct=extract_discount_pct(benefit),
+                discount_pct=discount_pct,
                 installments=extract_installments(benefit),
                 payment_methods=_normalize_payment_methods(
                     item.get("mediosDePago"),
@@ -508,6 +523,9 @@ def parse(
                 url=_clean_url(item.get("link"), PUBLIC_PROMOS_URL),
                 image=_clean_image(item.get("imagen")),
                 first_seen=timestamp,
+                promo_type="payment_method",
+                effective_pct=discount_pct,
+                merchant_key=locations.canonical_brand_key(merchant) or None,
             )
         )
 

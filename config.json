@@ -2,12 +2,18 @@
   "profile": {
     "galicia_cards": [
       "debit_visa"
+    ],
+    "payment_methods": [
+      "MODO",
+      "Galicia",
+      "Mercado Pago"
     ]
   },
   "payment_methods": [
     "MODO",
     "Galicia",
-    "Mercado Pago"
+    "Mercado Pago",
+    "tarjeta_carrefour"
   ],
   "location": {
     "default_province": "CORRIENTES",
@@ -37,7 +43,7 @@
   "galicia": {
     "cards_cache_path": "docs/data/galicia_cards.json",
     "cards_cache_ttl_days": 7,
-    "cards_max_per_run": 300,
+    "cards_max_per_run": 200,
     "cards_request_delay_seconds": 0.3
   },
   "carrefour_watchlist": [
@@ -50,6 +56,24 @@
   ],
   "carrefour": {
     "default_zone": "corrientes",
+    "departments": [
+      "Almacén",
+      "Bebidas",
+      "Lácteos y productos frescos",
+      "Desayuno y merienda",
+      "Limpieza",
+      "Perfumería y farmacia",
+      "Congelados",
+      "Mascotas",
+      "Mundo Bebé"
+    ],
+    "catalog_cache_path": "docs/data/carrefour_catalog.json",
+    "catalog_cache_ttl_hours": 12,
+    "catalog_max_skus": 2500,
+    "catalog_request_delay_seconds": 0.35,
+    "simulation_request_delay_seconds": 0.35,
+    "split_threshold_bytes": 4000000,
+    "split_dir": "docs/data/carrefour",
     "zones": [
       {
         "id": "corrientes",
@@ -81,7 +105,8 @@
         "label": "Posadas",
         "postal_code": "3300"
       }
-    ]
+    ],
+    "simulation_workers": 2
   },
   "request_delay_seconds": 1.2,
   "request_timeout_seconds": 20,

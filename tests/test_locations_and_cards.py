@@ -90,9 +90,15 @@ def test_carrefour_parse_simulation_converts_cents_skips_unavailable_and_adds_te
     assert yerba.id == "carrefour:corrientes:88485"
     assert yerba.zone == "corrientes"
     assert yerba.store == "Hiper Corrientes"
-    # sellingPrice (246700) < listPrice (328900) => 25% OFF + teaser
+    # Multi-unit 2do al 50% deal: effective_pct = 25, structured deal & price fields
+    assert yerba.promo_type == "second_unit"
+    assert yerba.effective_pct == 25
     assert yerba.discount_pct == 25
-    assert yerba.benefit == "25% OFF ($2.467 vs $3.289) · 2do al 50%"
+    assert yerba.benefit == "2do al 50%"
+    assert yerba.deal is not None and yerba.deal["label"] == "2do al 50%"
+    assert yerba.price == 3289
+    assert yerba.list_price == 3289
+    assert yerba.merchant_key == "carrefour"
 
 
 # ---------------------------------------------------------------------------

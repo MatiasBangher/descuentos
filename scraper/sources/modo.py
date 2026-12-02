@@ -8,6 +8,7 @@ from typing import Any
 
 import requests
 
+from scraper import locations
 from scraper.models import (
     Promo,
     extract_discount_pct,
@@ -112,6 +113,9 @@ def parse(raw: str, *, fetched_at: str | None = None) -> list[Promo]:
                 url=f"{BASE_URL}{href}",
                 image=None,
                 first_seen=timestamp,
+                promo_type="payment_method",
+                effective_pct=discount_pct,
+                merchant_key=locations.canonical_brand_key(merchant) or None,
             )
         )
 

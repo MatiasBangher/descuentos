@@ -1,0 +1,38 @@
+[
+  {
+    "id": 3,
+    "name": "Electro y tecnología",
+    "children": [
+      { "id": 4, "name": "TV y soportes", "children": [] }
+    ]
+  },
+  {
+    "id": 161,
+    "name": "Almacén",
+    "children": [
+      { "id": 162, "name": "Aceites y vinagres", "children": [] },
+      { "id": 168, "name": "Pastas secas", "children": [] }
+    ]
+  },
+  {
+    "id": 255,
+    "name": "Bebidas",
+    "children": [
+      { "id": 277, "name": "Gaseosas", "children": [] }
+    ]
+  },
+  {
+    "id": 402,
+    "name": "Perfumería y farmacia",
+    "children": [
+      { "id": 403, "name": "Cuidado del cabello", "children": [] }
+    ]
+  },
+  {
+    "id": 451,
+    "name": "Mundo Bebé",
+    "children": [
+      { "id": 452, "name": "Pañales", "children": [] }
+    ]
+  }
+]
